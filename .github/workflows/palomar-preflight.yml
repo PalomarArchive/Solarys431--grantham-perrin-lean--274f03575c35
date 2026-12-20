@@ -1,0 +1,24 @@
+name: Palomar mechanical preflight
+# Read-only manual verification. No registry submission or release.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_maintainer:
+        description: "I am a responsible author or maintainer of this formalization"
+        type: boolean
+        default: false
+        required: true
+permissions:
+  contents: read
+jobs:
+  palomar-preflight:
+    if: github.ref == 'refs/heads/main' && inputs.confirm_maintainer
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@371b10270cd842146ac1d535cfa756092da526ff
+    with:
+      repository: ${{ github.repository }}
+      commit: ${{ github.sha }}
+      pipeline_commit: "371b10270cd842146ac1d535cfa756092da526ff"
+      request_id: "grantham0001"
+      mode: full
+      execution_profile: palomar-standard-v1
+      options: '{"comparator_config_path":"comparator.json","authorization_relationship":"I am a responsible author or maintainer"}'

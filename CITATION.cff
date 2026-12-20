@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "Please cite this formalization and specify the exact Git revision or release."
+title: "Lean 4 formalization of two counting bounds for Frobenius pseudoprimes and Perrin signature I"
+type: software
+authors:
+  - family-names: Cappello
+    given-names: Daniele
+version: "0.1.0"
+license: Apache-2.0
+keywords:
+  - Lean 4
+  - Frobenius pseudoprimes
+  - Perrin sequence
+  - analytic number theory
+abstract: >-
+  Formal proofs of two asymptotic upper bounds on odd composites. The first
+  concerns a fixed polynomial and the second concerns Perrin signature I.
+  Neither result decides existence for the original Perrin polynomial.
