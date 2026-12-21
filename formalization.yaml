@@ -2,12 +2,11 @@ version: "v0.4"
 project:
   name: "Grantham's counting conjecture for a fixed polynomial and a sharper bound for Perrin signature I"
   description: >-
-    Two asymptotic upper bounds on odd composites. For each fixed monic integral
-    polynomial that is not a product of cyclotomic polynomials, the first bound
-    counts both Frobenius pseudoprimes and composites passing only the initial
-    conditions and the factorization step. The second gives a sharper bound for
-    the original Perrin cubic with the six-term signature I and Jacobi condition,
-    without a quadratic-form filter. Neither statement decides existence.
+    Upper bounds for Frobenius pseudoprimes with a fixed polynomial and
+    for the original Perrin signature I. The first includes the larger
+    class passing the initial checks and factorization alone. The second
+    uses a pointwise estimate for primes of each exact order, with
+    multiplicity constant 1. No existence claim for signature-I composites.
   authors: ["Daniele Cappello"]
   responsible_maintainers: ["Daniele Cappello"]
   license: "Apache-2.0"
@@ -19,11 +18,11 @@ sources:
     type: "paper"
     authors: ["Daniele Cappello"]
     relationship: "formalizes"
-    location: "Author manuscript, 12 December 2026, v2, Theorems 1 and 2, sections 1, 7 and 8"
+    location: "Author manuscript, 21 December 2026, v3, Theorems 1 and 2, Lemma 8, sections 1, 7 and 8"
     note: >-
       The manuscript and the formal development were produced together.
       The cited draft is not represented as a peer-reviewed publication.
-      English PDF SHA-256: d3f7adcc8830e11c0216ceaab726e27eefd2e14fb0c5fee9b982537bb618f4e8.
+      English PDF SHA-256: 2cb934bff2a42452cc55305c1ea7890462f968b235803ceb54b12e7b8c578feb.
   - title: "Frobenius Pseudoprimes"
     type: "paper"
     authors: ["Jon Grantham"]
@@ -34,26 +33,28 @@ sources:
 related_formalizations:
   - id: "urn:sha256:0b8b30ca34ec38848334f1416391730ddeeb627335ac3b15e138b18d54c2486b"
     relationship: "builds-on"
-    note: "Author's local v2 ZIP. Earlier Lean 4.32.0-rc1 project; this is a module-system port with two additional entry points."
+    note: "Author's local v2 ZIP. Earlier Lean 4.32.0-rc1 project; the current port includes the sharper local bound."
 status:
   scope: >-
-    Built locally with Lean 4.37.0. Only the two counting
-    statements are proposed. This does not cover the separate nonuniformity
-    proposition, the finite search or the additional quadratic-form test.
+    Six proved targets on Lean 4.37.0: the two global bounds, the exact-order
+    estimate and finiteness, the order-91 exclusion, a positive example at
+    order 13, and the bound with multiplicity constant 1. The nonuniformity
+    proposition, the extra quadratic-form test and computational searches
+    are outside the comparison.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
 automation:
   methods:
     - method: "agent"
-      models: ["Claude Opus 5.5", "GPT-6.3"]
+      models: ["Anthropic Claude", "OpenAI GPT"]
       framework: "UNICO/NOUS"
       tool_setup: "Mathematical arguments, checking, Lean formalization and manuscript preparation, as disclosed in the manuscript."
       prompting_notes: "Human-directed problem selection, discussion and iterative proof development."
     - method: "agent"
       models: ["OpenAI Codex"]
       framework: "Codex"
-      tool_setup: "Local module port, statement and solution wrappers, static checks and sandboxed Linux Comparator run."
+      tool_setup: "Module port, exact-order estimate and proofs, audit interfaces, and sandboxed Linux Comparator run."
   notes: >-
     This research project was conceived and directed by Daniele Cappello, who
     designed UNICO/NOUS, the human-directed framework through which the
@@ -62,7 +63,9 @@ automation:
     asked them to challenge the proposed arguments. AI systems contributed a
     key mathematical approach, developed substantial parts of the arguments,
     wrote Lean proofs and helped draft the manuscript. OpenAI Codex prepared
-    the Lean 4.37.0 module port and audit interfaces and ran the local checks.
+    the Lean 4.37.0 port and audit interfaces, developed the sharper local bound
+    and its formalization, and ran the checks. Claude also examined the new
+    argument independently.
     No independent human expert review of the entire port is claimed.
 fidelity:
   divergences: >-
@@ -74,12 +77,11 @@ review:
   status: "self-assessed"
   reviewers: []
   notes: >-
-    The original development built on Lean 4.32.0-rc1. The port compiled locally on
-    Lean 4.37.0, including both named Solution declarations with only the three
-    standard axioms. The two holes in Challenge are intentional. Local Linux
-    ARM64 Comparator accepted both statements on 2026-12-16 with sandboxing,
-    axiom checks and all six kernel reports successful in paranoid mode.
-    No registry verification or independent human review is claimed.
+    The original project used Lean 4.32.0-rc1. On 2026-12-21, Lake Comparator
+    on Linux ARM64 accepted all six targets in paranoid mode, with sandboxing,
+    statement comparison, axiom checks and all six kernel reports successful.
+    The six intentional holes in the independent Challenge are not imported
+    by Solution. No registry verification or human expert review is claimed.
 alignment:
   namespace: "GranthamPerrinAudit"
   statements:
@@ -93,4 +95,24 @@ alignment:
       module: "Solution"
       status: "proved"
       note: "Upper bound with rate parameter 3/2; not an existence claim."
+    - source: "Cappello, Lemma 8, equation (7.4)"
+      lean: "GranthamPerrinAudit.sharp_count"
+      module: "Solution"
+      status: "proved"
+      note: "Finiteness and an upper bound for the full set of primes of each exact order."
+    - source: "Cappello, Lemma 8"
+      lean: "GranthamPerrinAudit.excluded_91"
+      module: "Solution"
+      status: "proved"
+      note: "The order-91 fibre is empty."
+    - source: "Cappello, Lemma 8"
+      lean: "GranthamPerrinAudit.positive_13"
+      module: "Solution"
+      status: "proved"
+      note: "The prime 3 belongs to the order-13 fibre."
+    - source: "Cappello, proof of Theorem 2"
+      lean: "GranthamPerrinAudit.constant_one"
+      module: "Solution"
+      status: "proved"
+      note: "Multiplicity constant K = 1 with C = 3, for each finite subset of a fibre."
 acknowledgements: "Lean and Mathlib contributors. The manuscript identifies the AI tools used."

@@ -1,13 +1,14 @@
 module
 
 public import PerrinGrantham
+public import SharpApply
 
 @[expose] public section
 
 set_option autoImplicit false
 
 /-!
-# Solutions for the two statements of the counting manuscript
+# Solutions for the statements of the counting manuscript
 
 The statement and proof modules are built separately. This module imports the
 mathematical development and never imports Challenge.
@@ -70,9 +71,51 @@ theorem perrin_signature_I :
         (∀ n ∈ N,
           PerrinSignatureI n ∧ (n : ℝ) ≤ X) →
         (N.card : ℝ) ≤ Rankin.rate (3 / 2) X := by
-  exact PerrinI.perrin_signatureI_rarity
+  exact PerrinI.Sharp.signature_rarity
+
+/-- The order is exact on each of the three distinct roots. The power may vary with p. -/
+def exactPrimes (d : ℕ) : Set ℕ := {p : ℕ | Nat.Prime p ∧
+  ∃ (K : Type) (_ : Field K) (_ : CharP K p) (x y z : K) (w : ℕ),
+    x^3 = x+1 ∧ y^3 = y+1 ∧ z^3 = z+1 ∧ x ≠ y ∧ x ≠ z ∧ y ≠ z ∧
+    x^w = y ∧ y^w = z ∧ z^w = x ∧ orderOf x = d ∧ orderOf y = d ∧ orderOf z = d}
+
+private theorem primes_eq (d : ℕ) : exactPrimes d = PerrinI.Sharp.primesAt d := by
+  ext p
+  exact PerrinI.Sharp.mem_exact.symm
+
+theorem sharp_count (d : ℕ) :
+    (exactPrimes d).Finite ∧
+    ((exactPrimes d).ncard : ℝ) ≤
+      (2:ℝ)^((d.primeFactors.filter (fun q => q % 3 = 1)).card - 1) *
+        ((d.sqrt : ℝ)*Real.log 2) / Real.log d.sqrt := by
+  rw [primes_eq]
+  exact PerrinI.Sharp.sharp_fibre d
+
+theorem excluded_91 : exactPrimes 91 = ∅ := by
+  rw [primes_eq]
+  exact PerrinI.Sharp.no_order_91
+
+theorem positive_13 : 3 ∈ exactPrimes 13 := by
+  rw [primes_eq]
+  exact PerrinI.Sharp.three_at_thirteen
+
+theorem constant_one (d : ℕ) (hd : 0 < d) (S : Finset ℕ)
+    (hS : ∀ p ∈ S, p ∈ exactPrimes d) :
+    (S.card : ℝ) ≤ (3:ℝ)^d.primeFactors.card * Real.sqrt d := by
+  classical
+  rw [primes_eq] at hS
+  have hf : ∀ p ∈ S, PerrinI.Sharp.Fibre d p := hS
+  choose! wit hw using fun p hp => (hf p hp).2.2
+  have e := PerrinI.Sharp.multiplicity_one S wit (fun p hp => ⟨(hf p hp).1, hw p hp⟩) d hd
+  rw [Finset.filter_true_of_mem (fun p hp => (hf p hp).2.1), one_mul,
+    show (3:ℝ)/2 - 1 = 1/2 by norm_num, ← Real.sqrt_eq_rpow] at e
+  exact e
 
 end GranthamPerrinAudit
 
 #print axioms GranthamPerrinAudit.fixed_polynomial
 #print axioms GranthamPerrinAudit.perrin_signature_I
+#print axioms GranthamPerrinAudit.sharp_count
+#print axioms GranthamPerrinAudit.excluded_91
+#print axioms GranthamPerrinAudit.positive_13
+#print axioms GranthamPerrinAudit.constant_one

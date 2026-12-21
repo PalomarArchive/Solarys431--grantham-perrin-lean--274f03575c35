@@ -3,18 +3,19 @@
 **Daniele Cappello · Lean 4.37.0 · Mathlib · Apache-2.0**
 
 This repository accompanies *Grantham's counting conjecture for a fixed
-polynomial and a sharper bound for Perrin signature I* (manuscript v2,
-12 December 2026). It contains two counting results, not an existence proof.
+polynomial and a sharper bound for Perrin signature I* (manuscript v3,
+21 December 2026). It contains two asymptotic upper bounds and a local
+estimate for the primes of each exact order. It does not settle whether
+a composite of Perrin signature I exists.
 
-Start with [the two statements and their definitions](Challenge.lean#L112),
-then see [the proofs](Solution.lean#L24) and the [formalization metadata](formalization.yaml).
+Start with the [independent statements](Challenge.lean#L112) and the
+[proofs](Solution.lean#L25). The [formalization metadata](formalization.yaml)
+maps the six targets to the manuscript.
 
-**Verification status.** On 16 December 2026 a sandboxed Lean 4.37.0 Linux
-ARM64 Comparator run accepted these Lean sources and configuration. Statement
-comparison, the axiom check and all six kernel checks succeeded. This is
-local evidence, not Palomar registration, a historical priority claim or
-independent human peer review. The earlier Lean 4.32.0-rc1 development
-described in the manuscript is distinct from this port.
+**Verification.** On 21 December 2026 a local Linux ARM64 run of Lake
+Comparator accepted all six targets in paranoid mode, with sandboxing,
+statement comparison, the axiom check and all six kernel checks successful.
+This is not a registry decision, a priority claim or independent human review.
 
 ## The claims
 
@@ -39,24 +40,48 @@ R_a(X) = X exp( -H (u + (log u)/3) / (a v) ). All logarithms are natural.
 The separate nonuniformity proposition in the manuscript and any finite
 computational search are outside this comparison.
 
+## Exact-order bound (Lemma 8)
+
+For each positive integer d, consider primes p for which the three distinct
+roots of T³ − T − 1 in characteristic p have exact multiplicative order d
+and some power map permutes them in a three-cycle. The exponent may vary
+with p. The definition [exactPrimes](Challenge.lean#L136) does not require
+a composite witness or an irreducible reduction.
+
+The set is finite. If it is nonempty, let s = floor(√d) and let r count
+the distinct prime divisors of d congruent to 1 modulo 3. Then d ≥ 7,
+r ≥ 1 and the set has at most **2^(r−1) · s log(2)/log(s)** elements.
+The order 91 is excluded. The prime 3 belongs to the order-13 set.
+
+The proof counts each prime in at least two orientations. A single
+nonzero difference of Perrin numbers serves all primes of one orientation.
+For the global estimate, this reduces the multiplicity constant K from 17
+to 1, without changing C = 3 or the coefficient 2/3 in the exponent.
+
 ## Audit map
 
-| Compared declaration | Underlying results |
-| --- | --- |
-| `GranthamPerrinAudit.fixed_polynomial` | `passesFactorization_of_probablePrime`, `grantham_count_of_bound`, `localOrderBound_proved`, `rate_two_lt_grantham` in `PerrinI.Grantham` |
-| `GranthamPerrinAudit.perrin_signature_I` | `PerrinI.perrin_signatureI_rarity` |
+Each target is in the namespace `GranthamPerrinAudit`, module `Solution`.
 
-`Challenge.lean` depends only on Mathlib, defines the tests and the rate, and
-has exactly two intended theorem holes. It is not the proof. `Solution.lean`
-imports the full development, not the Challenge. The two modules are separate
-Lake targets and must not be imported together. The original, narrower
-`PerrinI.Grantham.grantham_conjecture` is retained in the development.
+| Target | Manuscript | Proof |
+| --- | --- | --- |
+| [fixed_polynomial](Solution.lean#L25) | Theorem 1 | [Fixed-polynomial bound](PerrinGrantham/GranthamFinale.lean) |
+| [perrin_signature_I](Solution.lean#L67) | Theorem 2 | [New global proof](SharpApply.lean) |
+| [sharp_count](Solution.lean#L86) | Lemma 8, (7.4) | [Sharp fibre bound](SharpFinal.lean) |
+| [excluded_91](Solution.lean#L94) | Lemma 8 | [Exceptional order](SharpTrace.lean) |
+| [positive_13](Solution.lean#L98) | Lemma 8 | [Positive control](SharpChecks.lean) |
+| [constant_one](Solution.lean#L102) | Proof of Theorem 2 | [Multiplicity](SharpApply.lean) |
+
+`Challenge.lean` imports only Mathlib. Its six intentional theorem holes
+are not part of the proof. `Solution.lean` does not import the challenge.
+Build them as separate targets. [SharpChecks](SharpChecks.lean) proves
+that the direct condition on three roots is equivalent to membership
+in the set defined using the intrinsic period.
 
 ## Sources and production
 
 Daniele Cappello, *Grantham's counting conjecture for a fixed polynomial and a
-sharper bound for Perrin signature I*, manuscript v2, 12 December 2026,
-Theorems 1 and 2, sections 1, 7 and 8. This formalization is based on the
+sharper bound for Perrin signature I*, manuscript v3, 21 December 2026,
+Theorems 1 and 2, Lemma 8, sections 1, 7 and 8. This formalization is based on the
 author's original Lean project, developed alongside the manuscript.
 The project takes the definitions and the question following Corollary 4.4
 from Jon Grantham, [Frobenius Pseudoprimes](https://arxiv.org/abs/1903.06820),
@@ -70,12 +95,14 @@ investigation was conducted. He defined the research objectives, proposed
 lines of inquiry, coordinated the work of multiple AI systems and repeatedly
 asked them to challenge the proposed arguments.
 
-AI systems, including Claude Opus 5.5 and GPT-6.3, contributed a key
+AI systems from Anthropic and OpenAI contributed a key
 mathematical approach, developed substantial parts of the arguments, wrote
 Lean proofs and helped draft the manuscript. OpenAI Codex prepared the
-Lean 4.37.0 module port and audit interfaces and ran the local checks.
+Lean 4.37.0 module port and audit interfaces, developed the sharper local
+bound and its formalization, and ran the checks. Claude also examined
+the new argument independently.
 
-The formal checks verify the two statements as written in Lean, relative to
+The formal checks verify the six statements as written in Lean, relative to
 their definitions and the permitted axioms. They do not establish novelty,
 historical priority or full correspondence with the informal problems.
 Independent mathematical review and reproduction are welcome.
@@ -108,7 +135,7 @@ as one of the bundled checkers by `--paranoid`, not registered twice.
 
 The pinned environment is Lean 4.37.0 and Mathlib b19a33db3379b26e9dd8e640ee93c4f0548fca0a.
 For a verified offline environment with exactly these dependencies, build
-`PerrinGrantham`, `Challenge` and `Solution` separately, inspect the axiom
+`PerrinGrantham`, `Sharp`, `Challenge` and `Solution` separately, inspect the axiom
 prints, and run Comparator on `comparator.json`. Do not replace the pinned
 manifest by updating to a moving branch. A successful build alone is not
 a Comparator result. The only permitted axioms are `propext`, `Quot.sound`

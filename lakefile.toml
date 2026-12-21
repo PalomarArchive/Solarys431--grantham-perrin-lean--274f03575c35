@@ -18,3 +18,7 @@ roots = ["Challenge"]
 name = "Solution"
 roots = ["Solution"]
 
+[[lean_lib]]
+name = "Sharp"
+roots = ["SharpBox","SharpCycle","SharpTrace","SharpOrient","SharpPair","SharpCount","SharpFinal","SharpChecks","SharpApply"]
+

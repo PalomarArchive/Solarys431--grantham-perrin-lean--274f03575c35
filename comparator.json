@@ -3,7 +3,11 @@
   "solution_module": "Solution",
   "theorem_names": [
     "GranthamPerrinAudit.fixed_polynomial",
-    "GranthamPerrinAudit.perrin_signature_I"
+    "GranthamPerrinAudit.perrin_signature_I",
+    "GranthamPerrinAudit.sharp_count",
+    "GranthamPerrinAudit.excluded_91",
+    "GranthamPerrinAudit.positive_13",
+    "GranthamPerrinAudit.constant_one"
   ],
   "definition_names": [],
   "permitted_axioms": [

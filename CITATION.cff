@@ -1,11 +1,10 @@
 cff-version: 1.2.0
 message: "Please cite this formalization and specify the exact Git revision or release."
-title: "Lean 4 formalization of two counting bounds for Frobenius pseudoprimes and Perrin signature I"
+title: "Grantham and Perrin: Lean formalization of counting and exact-order bounds"
 type: software
 authors:
   - family-names: Cappello
     given-names: Daniele
-version: "0.1.0"
 license: Apache-2.0
 keywords:
   - Lean 4
@@ -15,4 +14,6 @@ keywords:
 abstract: >-
   Formal proofs of two asymptotic upper bounds on odd composites. The first
   concerns a fixed polynomial and the second concerns Perrin signature I.
-  Neither result decides existence for the original Perrin polynomial.
+  The development includes an exact-order bound for primes cycling the three
+  roots, the exclusion of order 91 and a prime of order 13. These results do
+  not decide the existence of a composite of Perrin signature I.

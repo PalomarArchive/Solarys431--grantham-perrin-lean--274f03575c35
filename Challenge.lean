@@ -10,7 +10,7 @@ set_option autoImplicit false
 # Counting Frobenius pseudoprimes
 
 This statement file imports only Mathlib. The project that proves these statements
-is not a dependency. The two proof holes at the end are for Comparator only.
+is not a dependency. The six proof holes at the end are for Comparator only.
 All logarithms are natural. The threshold may depend on the fixed polynomial.
 -/
 
@@ -130,6 +130,30 @@ theorem perrin_signature_I :
         (∀ n ∈ N,
           PerrinSignatureI n ∧ (n : ℝ) ≤ X) →
         (N.card : ℝ) ≤ Rankin.rate (3 / 2) X := by
+  sorry
+
+/-- The order is exact on each of the three distinct roots. The power may vary with p. -/
+def exactPrimes (d : ℕ) : Set ℕ := {p : ℕ | Nat.Prime p ∧
+  ∃ (K : Type) (_ : Field K) (_ : CharP K p) (x y z : K) (w : ℕ),
+    x^3 = x+1 ∧ y^3 = y+1 ∧ z^3 = z+1 ∧ x ≠ y ∧ x ≠ z ∧ y ≠ z ∧
+    x^w = y ∧ y^w = z ∧ z^w = x ∧ orderOf x = d ∧ orderOf y = d ∧ orderOf z = d}
+
+theorem sharp_count (d : ℕ) :
+    (exactPrimes d).Finite ∧
+    ((exactPrimes d).ncard : ℝ) ≤
+      (2:ℝ)^((d.primeFactors.filter (fun q => q % 3 = 1)).card - 1) *
+        ((d.sqrt : ℝ)*Real.log 2) / Real.log d.sqrt := by
+  sorry
+
+theorem excluded_91 : exactPrimes 91 = ∅ := by
+  sorry
+
+theorem positive_13 : 3 ∈ exactPrimes 13 := by
+  sorry
+
+theorem constant_one (d : ℕ) (hd : 0 < d) (S : Finset ℕ)
+    (hS : ∀ p ∈ S, p ∈ exactPrimes d) :
+    (S.card : ℝ) ≤ (3:ℝ)^d.primeFactors.card * Real.sqrt d := by
   sorry
 
 end GranthamPerrinAudit
