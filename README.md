@@ -1,62 +1,82 @@
-# Grantham and Perrin · Lean 4
+<h1 align="center">
+  <img src="artwork/grantham-perrin.webp" width="100%" alt="Grantham and Perrin — a gold trefoil and three marked points on a midnight-blue field">
+</h1>
 
-**Daniele Cappello · Lean 4.37.0 · Mathlib · Apache-2.0**
+<p align="center">
+  <strong>Daniele Cappello</strong><br>
+  <em>Grantham's counting conjecture for a fixed polynomial<br>
+  and a sharper bound for Perrin signature I</em>
+</p>
 
-This repository accompanies *Grantham's counting conjecture for a fixed
-polynomial and a sharper bound for Perrin signature I* (manuscript v3,
-21 December 2026). It contains two asymptotic upper bounds and a local
-estimate for the primes of each exact order. It does not settle whether
-a composite of Perrin signature I exists.
+<p align="center">
+  <a href="Challenge.lean#L112">Statements</a> &nbsp;·&nbsp;
+  <a href="Solution.lean#L25">Proofs</a> &nbsp;·&nbsp;
+  <a href="#verification">Reproduce the checks</a> &nbsp;·&nbsp;
+  <a href="formalization.yaml">Metadata</a>
+</p>
 
-Start with the [independent statements](Challenge.lean#L112) and the
-[proofs](Solution.lean#L25). The [formalization metadata](formalization.yaml)
-maps the six targets to the manuscript.
+**How often can a composite number pass a test designed for primes?**
 
-**Verification.** On 21 December 2026 a local Linux ARM64 run of Lake
-Comparator accepted all six targets in paranoid mode, with sandboxing,
-statement comparison, the axiom check and all six kernel checks successful.
-This is not a registry decision, a priority claim or independent human review.
+The first result counts odd composites that pass even the reduced version of Grantham’s test. The second uses a three-cycle of roots to give a sharper bound for Perrin signature I.
 
-## The claims
+> **Manuscript v3 · 21 December 2026**<br>
+> Lean 4.37.0 · Six statements accepted by Lake Comparator on Linux ARM64.<br>
+> This work does not decide whether a composite of Perrin signature I exists.
 
-1. **Fixed polynomial.** Fix a monic polynomial over the integers which is not a
-   product of cyclotomic polynomials (empty product and repetitions included).
-   For all sufficiently large real X, count odd composites in [1, floor X]
-   that pass the Frobenius probable prime test. Their count is bounded by the
-   corresponding count retaining just the initial checks and factorization step.
-   Even this larger count is at most R_2(X), strictly below
-   X^(1 - log(log(log X))/(2 log(log X))). The threshold may depend on the
-   polynomial. If its constant term or discriminant is zero, the initial
-   coprimality test excludes every candidate. No squarefreeness is imposed
-   on the integers being counted.
-2. **Perrin signature I.** For the recurrence attached to X^3 - X - 1, every
-   finite set of eligible odd composites at most X has cardinality at most
-   R_(3/2)(X) for all sufficiently large X. The six terms and Jacobi check are
-   explicit. No additional quadratic-form filter is imposed. This does not
-   prove existence, nonexistence or a bound of order X^(2/3).
+## The two counting bounds
 
-With H = log X, v = log H and u = log v, the rate used here is
-R_a(X) = X exp( -H (u + (log u)/3) / (a v) ). All logarithms are natural.
-The separate nonuniformity proposition in the manuscript and any finite
-computational search are outside this comparison.
+### I. A fixed polynomial
 
-## Exact-order bound (Lemma 8)
+Fix a monic polynomial $f$ over the integers that is not a product of cyclotomic polynomials. Products may be empty and may include repetitions. Among the odd composites $1 < n \le X$, let $N_f(X)$ count those passing the full Frobenius test. Let $N_f^{\mathrm{fac}}(X)$ count those passing just the initial checks and the factorization step.
 
-For each positive integer d, consider primes p for which the three distinct
-roots of T³ − T − 1 in characteristic p have exact multiplicative order d
-and some power map permutes them in a three-cycle. The exponent may vary
-with p. The definition [exactPrimes](Challenge.lean#L136) does not require
-a composite witness or an irreducible reduction.
+For all sufficiently large $X$, with a threshold that may depend on $f$,
 
-The set is finite. If it is nonempty, let s = floor(√d) and let r count
-the distinct prime divisors of d congruent to 1 modulo 3. Then d ≥ 7,
-r ≥ 1 and the set has at most **2^(r−1) · s log(2)/log(s)** elements.
-The order 91 is excluded. The prime 3 belongs to the order-13 set.
+$$
+N_f(X) \le N_f^{\mathrm{fac}}(X) \le R_2(X)
+< X^{1-\frac{\log\log\log X}{2\log\log X}}.
+$$
 
-The proof counts each prime in at least two orientations. A single
-nonzero difference of Perrin numbers serves all primes of one orientation.
-For the global estimate, this reduces the multiplicity constant K from 17
-to 1, without changing C = 3 or the coefficient 2/3 in the exponent.
+If the constant term or discriminant is zero, the initial coprimality test excludes every candidate. We impose no squarefreeness condition on the integers being counted.
+
+### II. Perrin signature I
+
+For the recurrence attached to $T^3-T-1$, let $N_{\mathrm I}(X)$ count the odd composites with acceptable signature I up to $X$. We impose the six-term signature and Jacobi condition, with no additional quadratic-form filter. For sufficiently large $X$,
+
+$$
+N_{\mathrm I}(X)\le R_{3/2}(X).
+$$
+
+The coefficient in the logarithmic saving is **2/3**, compared with **1/2** in the general bound. This is not a bound of order $X^{2/3}$.
+
+<details>
+<summary><strong>How to read the rate R</strong></summary>
+
+All logarithms are natural. Write $H=\log X$, $v=\log H$ and $u=\log v$. For large $X$ the common rate is
+
+$$
+R_a(X) = X\exp\left(-\frac{H}{a v}\left(u+\frac{\log u}{3}\right)\right).
+$$
+
+The nonuniformity proposition in the manuscript and any finite computational search are outside the comparison.
+
+</details>
+
+## The three-cycle · Lemma 8
+
+For each positive integer $d$, consider the set $\mathcal P_d$ of primes $p$ for which the three distinct roots of the Perrin cubic in characteristic $p$ have exact multiplicative order $d$ and some power map permutes them in a three-cycle. The exponent may vary with $p$. The [definition](Challenge.lean#L136) requires neither a composite witness nor an irreducible reduction.
+
+This set is finite. Put $s=\lfloor\sqrt d\rfloor$ and let $r$ count the distinct prime divisors of $d$ congruent to 1 modulo 3. For a nonempty set we have $d\ge7$, $r\ge1$ and
+
+$$
+\left|\mathcal P_d\right|\le 2^{r-1}\,\frac{s\log 2}{\log s}.
+$$
+
+Each prime supports at least two orientations. For each orientation, all its primes divide a single nonzero difference of Perrin numbers. In the proof of Theorem 2 this reduces the multiplicity constant from $K=17$ to $K=1$, while $C=3$ and the coefficient $2/3$ stay unchanged.
+
+| Order | What the proof establishes |
+| ---: | --- |
+| **13** | [The prime 3 belongs to this set.](Solution.lean#L98) This is a local example, not a signature-I composite. |
+| **91** | [No prime belongs to this set.](Solution.lean#L94) The equality P(5) = P(6) = 5 makes this case exceptional. |
 
 ## Audit map
 
@@ -76,6 +96,47 @@ are not part of the proof. `Solution.lean` does not import the challenge.
 Build them as separate targets. [SharpChecks](SharpChecks.lean) proves
 that the direct condition on three roots is equivalent to membership
 in the set defined using the intrinsic period.
+
+## Verification
+
+On 21 December 2026 a local, sandboxed Linux ARM64 run accepted all six targets. Statement comparison, the axiom check and all six kernel checks succeeded.
+
+From the repository root, with the pinned toolchain and dependencies, on
+Linux with bubblewrap and working user namespaces:
+
+```sh
+lake comparator --config comparator.json --paranoid --json
+```
+
+Look for exit code 0, `sandboxed: true`, `judgement: accepted` and successful
+reports for both exports, statement comparison, the axiom check and the
+six checkers: Lean default, Lean paranoid, lean4lean, NanoDa, con-leche and
+con-ron. The local run used cached dependencies, with the project itself
+built from source. Do not disable sandboxing.
+
+<details>
+<summary>Build notes and optional workflow</summary>
+
+The optional GitHub workflow is manual only. It invokes a pinned public
+Palomar preflight on the selected main revision, not the submission API.
+Run it only on a public repository and only if the stated maintainer role
+is accurate. No automatic release or archive upload is configured.
+
+The port keeps the original recurrences. The five lines defining Q were
+moved verbatim next to P in PerrinGrantham/Perrin.lean so that Lean shares
+the same generated pattern matcher in both modules. This is required for
+structural comparison. Challenge still imports only Mathlib. NanoDa is run
+as one of the bundled checkers by `--paranoid`, not registered twice.
+
+The pinned environment is Lean 4.37.0 and Mathlib b19a33db3379b26e9dd8e640ee93c4f0548fca0a.
+For a verified offline environment with exactly these dependencies, build
+`PerrinGrantham`, `Sharp`, `Challenge` and `Solution` separately, inspect the axiom
+prints, and run Comparator on `comparator.json`. Do not replace the pinned
+manifest by updating to a moving branch. A successful build alone is not
+a Comparator result. The only permitted axioms are `propext`, `Quot.sound`
+and `Classical.choice`.
+
+</details>
 
 ## Sources and production
 
@@ -107,39 +168,9 @@ their definitions and the permitted axioms. They do not establish novelty,
 historical priority or full correspondence with the informal problems.
 Independent mathematical review and reproduction are welcome.
 
-## Verification
+### About the cover
 
-From the repository root, with the pinned toolchain and dependencies, on
-Linux with bubblewrap and working user namespaces:
-
-```sh
-lake comparator --config comparator.json --paranoid --json
-```
-
-Look for exit code 0, `sandboxed: true`, `judgement: accepted` and successful
-reports for both exports, statement comparison, the axiom check and the
-six checkers: Lean default, Lean paranoid, lean4lean, NanoDa, con-leche and
-con-ron. The local run used cached dependencies, with the project itself
-built from source. Do not disable sandboxing.
-
-The optional GitHub workflow is manual only. It invokes a pinned public
-Palomar preflight on the selected main revision, not the submission API.
-Run it only on a public repository and only if the stated maintainer role
-is accurate. No automatic release or archive upload is configured.
-
-The port keeps the original recurrences. The five lines defining Q were
-moved verbatim next to P in PerrinGrantham/Perrin.lean so that Lean shares
-the same generated pattern matcher in both modules. This is required for
-structural comparison. Challenge still imports only Mathlib. NanoDa is run
-as one of the bundled checkers by `--paranoid`, not registered twice.
-
-The pinned environment is Lean 4.37.0 and Mathlib b19a33db3379b26e9dd8e640ee93c4f0548fca0a.
-For a verified offline environment with exactly these dependencies, build
-`PerrinGrantham`, `Sharp`, `Challenge` and `Solution` separately, inspect the axiom
-prints, and run Comparator on `comparator.json`. Do not replace the pinned
-manifest by updating to a moving branch. A successful build alone is not
-a Comparator result. The only permitted axioms are `propext`, `Quot.sound`
-and `Classical.choice`.
+The three loops evoke the cyclic permutation of the roots of the Perrin cubic. The engraving is an illustration, not a mathematical diagram. It was generated with OpenAI’s image tool for this edition.
 
 ## Licence
 
